@@ -6,7 +6,7 @@
 
 Print a smeared sheet. Stand your steel filter-coffee tumbler on the circle. The picture is in the steel.
 
-Pick an auto, a cat or an elephant, type your own words, use a photo, or draw on it and watch the tumbler while you do.
+Pick an auto, a kolam or an elephant, type your own words, use a photo, or draw on it and watch the tumbler while you do.
 
 ## How it works
 
@@ -39,7 +39,7 @@ npm start
 npm test
 ```
 
-Then open http://localhost:4195. Nine tests. One checks that light leaves the steel at the angle it came in, for 441 dots.
+Then open http://localhost:4195. Ten tests. One checks that light leaves the steel at the angle it came in, for 441 dots.
 
 ## Read
 

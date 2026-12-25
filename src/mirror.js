@@ -1,5 +1,6 @@
 /** Where to put ink on a table so that a steel tumbler shows a picture. Centimetres. x is right, y is away from you, z is up, and the tumbler stands at 0, 0. */
 export const PAGE = { w: 21, h: 29.7, x: 10.5, y: 13.2 }; // an A4 sheet, and where the tumbler stands on it, from its top left corner
+export const MOST = 9.9; // the biggest round mat an A4 sheet holds, in centimetres from the middle
 export const TUMBLER = { base: 5.4, top: 7.2, tall: 8.6 }, EYE = { back: 32, up: 30 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
 const slope = (t) => (t.top - t.base) / 2 / t.tall;
@@ -30,12 +31,13 @@ export function chart(wide, t = TUMBLER, eye = EYE, N = 72) {
     const x0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))), x1 = Math.min(wide - 1, Math.floor(Math.max(a[0], b[0], c[0]))), y0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))), y1 = Math.min(high - 1, Math.floor(Math.max(a[1], b[1], c[1])));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const p = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area, q = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / area, r = 1 - p - q; if (p < -1e-6 || q < -1e-6 || r < -1e-6) continue; const at = (y * wide + x) * 2; map[at] = p * a[2] + q * b[2] + r * c[2]; map[at + 1] = p * a[3] + q * b[3] + r * c[3]; } };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; tri(pts[a], pts[a + 1], pts[a + N + 1]); tri(pts[a + 1], pts[a + N + 2], pts[a + N + 1]); }
-  return { wide, high, dot, map, box: { left, right, near, far } };
+  const reach = Math.max(...pts.filter(Boolean).map((p) => Math.hypot(p[0] / dot - PAGE.x, p[1] / dot - PAGE.y))), mat = Math.min(MOST, Math.max(9.6, reach + 0.35));
+  return { wide, high, dot, map, reach, mat, box: { left, right, near, far } };
 }
-/** Ink the sheet: look every dot up in the picture. */
-export function ink(chart, picture, size, out) {
-  const { map } = chart; for (let i = 0, o = 0; i < map.length; i += 2, o += 4) { if (map[i] < 0) { out[o] = out[o + 1] = out[o + 2] = out[o + 3] = 255; continue; } const x = map[i] * (size - 1), y = map[i + 1] * (size - 1), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, a = (y0 * size + x0) * 4, r = x0 < size - 1 ? 4 : 0, d = y0 < size - 1 ? size * 4 : 0; for (let c = 0; c < 3; c++) out[o + c] = (picture[a + c] * (1 - fx) + picture[a + r + c] * fx) * (1 - fy) + (picture[a + d + c] * (1 - fx) + picture[a + d + r + c] * fx) * fy; out[o + 3] = 255; }
+/** Ink the sheet: a round mat in the picture's own ground colour, and every dot of the picture looked up in its place. */
+export function ink(chart, picture, size, out, ground = [255, 255, 255]) {
+  const { map, wide, dot, mat } = chart, r2 = (mat * dot) ** 2; for (let i = 0, o = 0; i < map.length; i += 2, o += 4) { out[o + 3] = 255; if (map[i] < 0) { const n = i / 2, dx = n % wide - PAGE.x * dot, dy = Math.floor(n / wide) - PAGE.y * dot, on = dx * dx + dy * dy < r2; for (let c = 0; c < 3; c++) out[o + c] = on ? ground[c] : 255; continue; } const x = map[i] * (size - 1), y = map[i + 1] * (size - 1), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, a = (y0 * size + x0) * 4, r = x0 < size - 1 ? 4 : 0, d = y0 < size - 1 ? size * 4 : 0; for (let c = 0; c < 3; c++) out[o + c] = (picture[a + c] * (1 - fx) + picture[a + r + c] * fx) * (1 - fy) + (picture[a + d + c] * (1 - fx) + picture[a + d + r + c] * fx) * fy; }
   return out;
 }
 /** Does the sheet hold it? */
-export const fits = ({ box }) => box.left > -PAGE.x + 0.6 && box.right < PAGE.w - PAGE.x - 0.6 && box.far < PAGE.y - 0.6 && -box.near < PAGE.h - PAGE.y - 2.6;
+export const fits = ({ reach }) => reach <= MOST;
