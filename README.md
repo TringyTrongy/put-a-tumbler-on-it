@@ -20,7 +20,7 @@ No libraries and no build step.
 
 1. Measure it with a ruler and move the sliders. The foot matters most.
 2. Print on A4 at 100%, not "fit to page". The line at the bottom should be 5 cm.
-3. Use a plain shiny one, without ridges. Look from the front, about 44 cm away.
+3. Use a plain shiny one, without ridges. Look from the front, with your eye 32 cm back and 30 cm above the table, or whatever height you set.
 
 It holds together when you lean to a side. From right above, the lip is in the way.
 
@@ -28,7 +28,7 @@ It holds together when you lean to a side. From right above, the lip is in the w
 
 - The light is tested in code. Nobody has yet stood a real tumbler on a real sheet.
 - Real steel has dents, a rolled foot and fingerprints. Expect a wobble.
-- It is worked out for A4. A very wide tumbler or a low eye can spill over the edge, and the page says so.
+- It is worked out for A4. A tall tumbler or a low eye throws the ink far out, so it gets a smaller picture. A few extreme sizes do not fit at all, and the page says so.
 - The coffee, the shadow and the shine are for show. Only the reflection is exact.
 - Photos stay in your browser.
 
@@ -39,7 +39,7 @@ npm start
 npm test
 ```
 
-Then open http://localhost:4195. Ten tests. One checks that light leaves the steel at the angle it came in, for 441 dots.
+Then open http://localhost:4195. Eleven tests. One checks that light leaves the steel at the angle it came in, for 441 dots.
 
 ## Read
 
